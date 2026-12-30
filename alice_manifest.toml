@@ -1,0 +1,36 @@
+# ReXGlue manifest for Alice: Madness Returns (Xbox 360, title 45410916, default.xex 0.0.0.2).
+# stage.py copies this file to local/, where the code generator runs. The addresses below belong
+# to that one executable; game_fixes.cpp explains every hook.
+
+[project]
+name = "alice"
+sdk_version = "0.13.1"
+game_root = "input"
+
+[entrypoint]
+file_path = "input/default.xex"
+out_directory_path = "generated/default"
+
+# The C runtime's setjmp and longjmp inside the executable. A translated call cannot save and
+# restore a host stack by itself, so the generator has to know which two functions these are.
+setjmp_address = 0x82DBA170
+longjmp_address = 0x82DBA440
+
+# sub_82A4F860 looks for system notifications with Sleep(0) in between. The hook gets the sleep
+# length, which is in r3 here, and makes it a real pause.
+[[midasm_hook]]
+address = 0x82A4FF24
+name = "AliceNotificationPollSleep"
+registers = ["r3"]
+
+# The rendering thread found no commands and is about to call Sleep(0).
+[[midasm_hook]]
+address = 0x82419060
+name = "AliceRenderThreadIdle"
+
+# Direct3D's helper thread tests the "rendering suspended" flag in r11 before it presents the last
+# frame once more. The hook clears the flag, so only the rendering thread writes GPU commands.
+[[midasm_hook]]
+address = 0x82B610B8
+name = "AliceKeepAlivePresent"
+registers = ["r11"]

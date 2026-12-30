@@ -1,0 +1,9 @@
+local/
+*.iso
+*.xex
+*.ipa
+*.xsh
+*.xpso
+/build*/
+__pycache__/
+/out/
